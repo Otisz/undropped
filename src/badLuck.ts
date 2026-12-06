@@ -12,6 +12,31 @@ export type BadLuckEvaluation = {
 const percentFormat = new Intl.NumberFormat('en-US', { maximumSignificantDigits: 2 })
 const decimalPattern = /^-?(\d+\.?\d*|\.\d+)$/
 const wholeNumberPattern = /^\d+$/
+const scientificThresholdLog10Percent = -6
+const superscriptChars: Record<string, string> = {
+  '-': '⁻', '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹',
+}
+
+function toSuperscript(value: number): string {
+  return [...String(value)].map((char) => superscriptChars[char]).join('')
+}
+
+// Works in log space so extreme dry streaks don't underflow to 0
+function formatBadLuckChance(dropChancePercent: number, dryStreak: number): string {
+  const log10Percent = (dryStreak * Math.log1p(-dropChancePercent / 100)) / Math.LN10 + 2
+  if (log10Percent >= scientificThresholdLog10Percent) {
+    const percent = (1 - dropChancePercent / 100) ** dryStreak * 100
+    return `${percentFormat.format(percent)}%`
+  }
+
+  let exponent = Math.floor(log10Percent)
+  let mantissa = Number((10 ** (log10Percent - exponent)).toFixed(1))
+  if (mantissa >= 10) {
+    mantissa /= 10
+    exponent += 1
+  }
+  return `${mantissa.toFixed(1)} × 10${toSuperscript(exponent)} %`
+}
 
 function parseDropChance(text: string): FieldOutcome {
   const normalized = text.trim().replace(',', '.')
@@ -40,6 +65,5 @@ export function evaluateBadLuck(dropChanceText: string, dryStreakText: string): 
     return { dropChance, dryStreak, badLuckChance: null }
   }
 
-  const badLuckFraction = (1 - dropChance.value / 100) ** dryStreak.value
-  return { dropChance, dryStreak, badLuckChance: `${percentFormat.format(badLuckFraction * 100)}%` }
+  return { dropChance, dryStreak, badLuckChance: formatBadLuckChance(dropChance.value, dryStreak.value) }
 }

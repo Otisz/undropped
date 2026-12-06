@@ -75,3 +75,20 @@ test('a dry streak too large to count exactly shows a message and gives no resul
   expect(evaluation.dryStreak).toEqual({ status: 'invalid', message: 'Enter a whole number of attempts, like 200' })
   expect(evaluation.badLuckChance).toBeNull()
 })
+
+test('a small bad luck chance keeps 2 significant figures in plain notation', () => {
+  expect(evaluateBadLuck('1', '1000').badLuckChance).toBe('0.0043%')
+})
+
+test('a bad luck chance below 0.000001% is shown in scientific notation', () => {
+  expect(evaluateBadLuck('1', '2770').badLuckChance).toBe('8.1 × 10⁻¹¹ %')
+})
+
+test('bad luck chances just above and just below 0.000001% switch between plain and scientific notation', () => {
+  expect(evaluateBadLuck('50', '26').badLuckChance).toBe('0.0000015%')
+  expect(evaluateBadLuck('50', '27').badLuckChance).toBe('7.5 × 10⁻⁷ %')
+})
+
+test('an extreme dry streak still shows a scientific-notation value instead of 0%', () => {
+  expect(evaluateBadLuck('1', '100000').badLuckChance).toBe('3.3 × 10⁻⁴³⁵ %')
+})
