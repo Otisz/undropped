@@ -13,6 +13,7 @@ bun install    # also enables the pre-commit hook
 bun run dev    # start the dev server
 bun run check  # typecheck, lint and test
 bun run build
+bun run deploy # build and deploy to Cloudflare Workers
 ```
 
 To run inside Docker instead: `docker compose run --rm bun bun run <script>`, or `docker compose up bun` for the dev server.
