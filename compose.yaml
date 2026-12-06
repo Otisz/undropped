@@ -1,0 +1,12 @@
+services:
+  bun:
+    image: oven/bun:1
+    user: "1000:1000"
+    working_dir: /app
+    environment:
+      HOME: /tmp
+    volumes:
+      - .:/app
+    ports:
+      - "5173:5173"
+    command: bun run dev --host 0.0.0.0

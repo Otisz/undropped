@@ -7,9 +7,10 @@ Enter the item's drop chance and your dry streak, and Undropped shows the bad lu
 ## Development
 
 ```sh
-bun install
+bun install    # also enables the pre-commit hook
 bun run dev    # start the dev server
-bun run test
-bun run lint
-bun run build  # type-check and build
+bun run check  # typecheck, lint and test
+bun run build
 ```
+
+To run inside Docker instead: `docker compose run --rm bun bun run <script>`, or `docker compose up bun` for the dev server.
