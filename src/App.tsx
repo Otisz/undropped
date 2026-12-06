@@ -1,4 +1,10 @@
 import { useEffect, useId, useState } from 'react'
+import { Check, Copy } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
+import { Field, FieldError, FieldLabel } from '@/components/ui/field'
+import { Input } from '@/components/ui/input'
+import { Separator } from '@/components/ui/separator'
 import { evaluateBadLuck, type FieldOutcome } from './badLuck.ts'
 import { readInputsFromQuery, toQuery } from './shareLink.ts'
 
@@ -11,14 +17,16 @@ type FieldProps = {
   onChange: (text: string) => void
 }
 
-function Field({ label, inputMode, placeholder, text, outcome, onChange }: FieldProps) {
+function NumberField({ label, inputMode, placeholder, text, outcome, onChange }: FieldProps) {
+  const inputId = useId()
   const messageId = useId()
   const isInvalid = outcome.status === 'invalid'
 
   return (
-    <label>
-      {label}
-      <input
+    <Field data-invalid={isInvalid}>
+      <FieldLabel htmlFor={inputId}>{label}</FieldLabel>
+      <Input
+        id={inputId}
         type="text"
         inputMode={inputMode}
         autoComplete="off"
@@ -28,12 +36,8 @@ function Field({ label, inputMode, placeholder, text, outcome, onChange }: Field
         aria-describedby={isInvalid ? messageId : undefined}
         onChange={(event) => onChange(event.target.value)}
       />
-      {isInvalid && (
-        <span id={messageId} className="field-message">
-          {outcome.message}
-        </span>
-      )}
-    </label>
+      {isInvalid && <FieldError id={messageId}>{outcome.message}</FieldError>}
+    </Field>
   )
 }
 
@@ -69,47 +73,65 @@ function App() {
   }
 
   return (
-    <main>
-      <h1>Undropped</h1>
+    <main className="mx-auto max-w-lg px-4 py-12 sm:py-20">
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-2xl tracking-tight">Undropped</CardTitle>
+          <CardDescription>How unlikely is it that this item still hasn't dropped for you?</CardDescription>
+        </CardHeader>
 
-      <form className="fields" onSubmit={(event) => event.preventDefault()}>
-        <Field
-          label="Drop chance (%)"
-          inputMode="decimal"
-          placeholder="e.g. 0.5"
-          text={dropChanceText}
-          outcome={dropChance}
-          onChange={changeDropChance}
-        />
-        <Field
-          label="Dry streak (attempts)"
-          inputMode="numeric"
-          placeholder="e.g. 200"
-          text={dryStreakText}
-          outcome={dryStreak}
-          onChange={changeDryStreak}
-        />
-      </form>
+        <CardContent className="flex flex-col gap-6">
+          <form className="grid gap-4 sm:grid-cols-2 sm:items-start" onSubmit={(event) => event.preventDefault()}>
+            <NumberField
+              label="Drop chance (%)"
+              inputMode="decimal"
+              placeholder="e.g. 0.5"
+              text={dropChanceText}
+              outcome={dropChance}
+              onChange={changeDropChance}
+            />
+            <NumberField
+              label="Dry streak (attempts)"
+              inputMode="numeric"
+              placeholder="e.g. 200"
+              text={dryStreakText}
+              outcome={dryStreak}
+              onChange={changeDryStreak}
+            />
+          </form>
 
-      <div className="result-row">
-        <p className="result" aria-live="polite">
-          {badLuckChance !== null && dryStreak.status === 'entered' ? (
-            <>
-              <strong>{badLuckChance}</strong> chance of going {dryStreak.value}{' '}
-              {dryStreak.value === 1 ? 'attempt' : 'attempts'} without a drop
-            </>
-          ) : (
-            <span className="placeholder">Enter a drop chance and a dry streak to see your bad luck chance.</span>
-          )}
-        </p>
-        <button type="button" className="copy-link" onClick={copyLink}>
-          {copyStatus === 'copied' ? 'Copied!' : copyStatus === 'failed' ? 'Copy failed' : 'Copy link'}
-        </button>
-      </div>
+          <Separator />
 
-      <p className="footnote">
-        Assumes every attempt is an independent roll at the same drop chance, with no bad-luck protection.
-      </p>
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <div aria-live="polite" className="min-w-0">
+              {badLuckChance !== null && dryStreak.status === 'entered' ? (
+                <>
+                  <p className="text-4xl font-semibold tracking-tight text-primary tabular-nums break-words">
+                    {badLuckChance}
+                  </p>
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    chance of going {dryStreak.value} {dryStreak.value === 1 ? 'attempt' : 'attempts'} without a drop
+                  </p>
+                </>
+              ) : (
+                <p className="text-sm text-muted-foreground">
+                  Enter a drop chance and a dry streak to see your bad luck chance.
+                </p>
+              )}
+            </div>
+            <Button type="button" variant="outline" className="shrink-0" onClick={copyLink}>
+              {copyStatus === 'copied' ? <Check /> : <Copy />}
+              {copyStatus === 'copied' ? 'Copied!' : copyStatus === 'failed' ? 'Copy failed' : 'Copy link'}
+            </Button>
+          </div>
+        </CardContent>
+
+        <CardFooter>
+          <p className="text-xs text-muted-foreground">
+            Assumes every attempt is an independent roll at the same drop chance, with no bad-luck protection.
+          </p>
+        </CardFooter>
+      </Card>
     </main>
   )
 }
