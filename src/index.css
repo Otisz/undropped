@@ -6,6 +6,7 @@
   --border: #2c2f36;
   --surface: #1b1d22;
   --accent: #5b8def;
+  --danger: #f07178;
 
   font: 16px/1.5 system-ui, 'Segoe UI', Roboto, sans-serif;
   color-scheme: dark;
@@ -55,9 +56,18 @@ input {
   font-size: 1rem;
 }
 
+input[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+
 input:focus {
   outline: 2px solid var(--accent);
   outline-offset: 1px;
+}
+
+.field-message {
+  color: var(--danger);
+  font-size: 0.8125rem;
 }
 
 .result {

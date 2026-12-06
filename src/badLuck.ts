@@ -1,4 +1,7 @@
-export type FieldOutcome = { status: 'empty' } | { status: 'entered'; value: number }
+export type FieldOutcome =
+  | { status: 'empty' }
+  | { status: 'entered'; value: number }
+  | { status: 'invalid'; message: string }
 
 export type BadLuckEvaluation = {
   dropChance: FieldOutcome
@@ -7,18 +10,33 @@ export type BadLuckEvaluation = {
 }
 
 const percentFormat = new Intl.NumberFormat('en-US', { maximumSignificantDigits: 2 })
+const decimalPattern = /^-?(\d+\.?\d*|\.\d+)$/
+const wholeNumberPattern = /^\d+$/
 
-function parseField(text: string): FieldOutcome {
+function parseDropChance(text: string): FieldOutcome {
+  const normalized = text.trim().replace(',', '.')
+  if (normalized === '') return { status: 'empty' }
+  if (!decimalPattern.test(normalized)) return { status: 'invalid', message: 'Enter a number, like 0.5' }
+  const value = Number(normalized)
+  if (value <= 0 || value >= 100) return { status: 'invalid', message: 'Enter a drop chance above 0 and below 100' }
+  return { status: 'entered', value }
+}
+
+function parseDryStreak(text: string): FieldOutcome {
   const trimmed = text.trim()
   if (trimmed === '') return { status: 'empty' }
-  return { status: 'entered', value: Number(trimmed) }
+  const value = Number(trimmed)
+  if (!wholeNumberPattern.test(trimmed) || !Number.isSafeInteger(value)) {
+    return { status: 'invalid', message: 'Enter a whole number of attempts, like 200' }
+  }
+  return { status: 'entered', value }
 }
 
 export function evaluateBadLuck(dropChanceText: string, dryStreakText: string): BadLuckEvaluation {
-  const dropChance = parseField(dropChanceText)
-  const dryStreak = parseField(dryStreakText)
+  const dropChance = parseDropChance(dropChanceText)
+  const dryStreak = parseDryStreak(dryStreakText)
 
-  if (dropChance.status === 'empty' || dryStreak.status === 'empty') {
+  if (dropChance.status !== 'entered' || dryStreak.status !== 'entered') {
     return { dropChance, dryStreak, badLuckChance: null }
   }
 

@@ -21,4 +21,57 @@ test('empty fields are reported as not entered yet and give no result', () => {
   })
   expect(evaluateBadLuck('70', '').badLuckChance).toBeNull()
   expect(evaluateBadLuck('', '3').badLuckChance).toBeNull()
+  expect(evaluateBadLuck('   ', '  ')).toEqual(evaluateBadLuck('', ''))
+})
+
+test('a comma is accepted as the decimal separator in the drop chance', () => {
+  expect(evaluateBadLuck('0,5', '200')).toEqual(evaluateBadLuck('0.5', '200'))
+  expect(evaluateBadLuck('0,5', '200').dropChance).toEqual({ status: 'entered', value: 0.5 })
+})
+
+test('surrounding whitespace is ignored in both fields', () => {
+  expect(evaluateBadLuck('  70 ', '\t3  ')).toEqual(evaluateBadLuck('70', '3'))
+})
+
+test('a non-numeric drop chance shows a message and gives no result', () => {
+  const evaluation = evaluateBadLuck('abc', '3')
+
+  expect(evaluation.dropChance).toEqual({ status: 'invalid', message: 'Enter a number, like 0.5' })
+  expect(evaluation.badLuckChance).toBeNull()
+})
+
+test('a drop chance of 0 or lower, or 100 or higher, shows a message and gives no result', () => {
+  for (const dropChanceText of ['0', '-5', '100', '150']) {
+    const evaluation = evaluateBadLuck(dropChanceText, '3')
+
+    expect(evaluation.dropChance).toEqual({
+      status: 'invalid',
+      message: 'Enter a drop chance above 0 and below 100',
+    })
+    expect(evaluation.badLuckChance).toBeNull()
+  }
+})
+
+test('a negative or non-whole dry streak shows a message and gives no result', () => {
+  for (const dryStreakText of ['-1', '2.5', '2,5', 'abc']) {
+    const evaluation = evaluateBadLuck('70', dryStreakText)
+
+    expect(evaluation.dryStreak).toEqual({ status: 'invalid', message: 'Enter a whole number of attempts, like 200' })
+    expect(evaluation.badLuckChance).toBeNull()
+  }
+})
+
+test('both fields can be invalid at once', () => {
+  const evaluation = evaluateBadLuck('abc', '-1')
+
+  expect(evaluation.dropChance.status).toBe('invalid')
+  expect(evaluation.dryStreak.status).toBe('invalid')
+  expect(evaluation.badLuckChance).toBeNull()
+})
+
+test('a dry streak too large to count exactly shows a message and gives no result', () => {
+  const evaluation = evaluateBadLuck('70', '9'.repeat(400))
+
+  expect(evaluation.dryStreak).toEqual({ status: 'invalid', message: 'Enter a whole number of attempts, like 200' })
+  expect(evaluation.badLuckChance).toBeNull()
 })
