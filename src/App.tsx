@@ -113,7 +113,9 @@ function App() {
     <main className="mx-auto max-w-lg px-4 py-12 sm:py-20">
       <Card>
         <CardHeader>
-          <CardTitle className="text-2xl tracking-tight">Undropped</CardTitle>
+          <CardTitle className="text-2xl tracking-tight">
+            <h1>Undropped</h1>
+          </CardTitle>
           <CardDescription>How unlikely is it that this item still hasn't dropped for you?</CardDescription>
         </CardHeader>
 
