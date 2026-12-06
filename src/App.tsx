@@ -109,12 +109,12 @@ function App() {
                   <p className="text-4xl font-semibold tracking-tight text-primary tabular-nums break-words">
                     {badLuckChance}
                   </p>
-                  <p className="mt-1 text-sm text-muted-foreground">
+                  <p className="mt-1 text-base text-muted-foreground">
                     chance of going {dryStreak.value} {dryStreak.value === 1 ? 'attempt' : 'attempts'} without a drop
                   </p>
                 </>
               ) : (
-                <p className="text-sm text-muted-foreground">
+                <p className="text-base text-muted-foreground">
                   Enter a drop chance and a dry streak to see your bad luck chance.
                 </p>
               )}
@@ -127,7 +127,7 @@ function App() {
         </CardContent>
 
         <CardFooter>
-          <p className="text-xs text-muted-foreground">
+          <p className="text-base text-muted-foreground">
             Assumes every attempt is an independent roll at the same drop chance, with no bad-luck protection.
           </p>
         </CardFooter>
