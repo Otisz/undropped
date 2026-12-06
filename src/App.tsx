@@ -1,11 +1,12 @@
 import { useEffect, useId, useState } from 'react'
-import { Check, Copy } from 'lucide-react'
+import { Check, Copy, Minus, Plus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
 import { Field, FieldError, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
+import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from '@/components/ui/input-group'
 import { Separator } from '@/components/ui/separator'
-import { evaluateBadLuck, type FieldOutcome } from './badLuck.ts'
+import { evaluateBadLuck, stepDryStreak, type FieldOutcome } from './badLuck.ts'
 import { readInputsFromQuery, toQuery } from './shareLink.ts'
 
 type FieldProps = {
@@ -15,29 +16,65 @@ type FieldProps = {
   text: string
   outcome: FieldOutcome
   onChange: (text: string) => void
+  step?: (text: string, delta: 1 | -1) => string | null
 }
 
-function NumberField({ label, inputMode, placeholder, text, outcome, onChange }: FieldProps) {
+function NumberField({ label, inputMode, placeholder, text, outcome, onChange, step }: FieldProps) {
   const inputId = useId()
+  const labelId = useId()
   const messageId = useId()
   const isInvalid = outcome.status === 'invalid'
+  const inputProps = {
+    id: inputId,
+    type: 'text',
+    inputMode,
+    autoComplete: 'off',
+    placeholder,
+    value: text,
+    'aria-invalid': isInvalid,
+    'aria-describedby': isInvalid ? messageId : undefined,
+    onChange: (event: React.ChangeEvent<HTMLInputElement>) => onChange(event.target.value),
+  }
 
   return (
     <Field data-invalid={isInvalid}>
-      <FieldLabel htmlFor={inputId}>{label}</FieldLabel>
-      <Input
-        id={inputId}
-        type="text"
-        inputMode={inputMode}
-        autoComplete="off"
-        placeholder={placeholder}
-        value={text}
-        aria-invalid={isInvalid}
-        aria-describedby={isInvalid ? messageId : undefined}
-        onChange={(event) => onChange(event.target.value)}
-      />
+      <FieldLabel id={labelId} htmlFor={inputId}>{label}</FieldLabel>
+      {step ? (
+        <InputGroup aria-labelledby={labelId}>
+          <InputGroupInput {...inputProps} className="text-center tabular-nums" />
+          <StepButton align="inline-start" delta={-1} text={text} step={step} onChange={onChange} />
+          <StepButton align="inline-end" delta={1} text={text} step={step} onChange={onChange} />
+        </InputGroup>
+      ) : (
+        <Input {...inputProps} />
+      )}
       {isInvalid && <FieldError id={messageId}>{outcome.message}</FieldError>}
     </Field>
+  )
+}
+
+type StepButtonProps = {
+  align: 'inline-start' | 'inline-end'
+  delta: 1 | -1
+  text: string
+  step: (text: string, delta: 1 | -1) => string | null
+  onChange: (text: string) => void
+}
+
+function StepButton({ align, delta, text, step, onChange }: StepButtonProps) {
+  const next = step(text, delta)
+
+  return (
+    <InputGroupAddon align={align}>
+      <InputGroupButton
+        size="icon-sm"
+        aria-label={delta > 0 ? 'Increase by 1' : 'Decrease by 1'}
+        disabled={next === null}
+        onClick={() => next !== null && onChange(next)}
+      >
+        {delta > 0 ? <Plus /> : <Minus />}
+      </InputGroupButton>
+    </InputGroupAddon>
   )
 }
 
@@ -97,6 +134,7 @@ function App() {
               text={dryStreakText}
               outcome={dryStreak}
               onChange={changeDryStreak}
+              step={stepDryStreak}
             />
           </form>
 

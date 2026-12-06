@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { evaluateBadLuck } from './badLuck.ts'
+import { evaluateBadLuck, stepDryStreak } from './badLuck.ts'
 
 test('70% drop chance with a dry streak of 3 gives a 2.7% bad luck chance', () => {
   const evaluation = evaluateBadLuck('70', '3')
@@ -91,4 +91,29 @@ test('bad luck chances just above and just below 0.000001% switch between plain 
 
 test('an extreme dry streak still shows a scientific-notation value instead of 0%', () => {
   expect(evaluateBadLuck('1', '100000').badLuckChance).toBe('3.3 × 10⁻⁴³⁵ %')
+})
+
+test('stepping a dry streak adds or removes one attempt', () => {
+  expect(stepDryStreak('200', 1)).toBe('201')
+  expect(stepDryStreak('200', -1)).toBe('199')
+  expect(stepDryStreak(' 7 ', 1)).toBe('8')
+})
+
+test('stepping an empty dry streak up starts at 1, and down is not possible', () => {
+  expect(stepDryStreak('', 1)).toBe('1')
+  expect(stepDryStreak('', -1)).toBeNull()
+})
+
+test('a dry streak cannot be stepped below 0', () => {
+  expect(stepDryStreak('0', -1)).toBeNull()
+  expect(stepDryStreak('1', -1)).toBe('0')
+})
+
+test('an invalid dry streak cannot be stepped', () => {
+  expect(stepDryStreak('abc', 1)).toBeNull()
+  expect(stepDryStreak('abc', -1)).toBeNull()
+})
+
+test('a dry streak cannot be stepped past the largest safe whole number', () => {
+  expect(stepDryStreak(String(Number.MAX_SAFE_INTEGER), 1)).toBeNull()
 })

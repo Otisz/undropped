@@ -67,3 +67,12 @@ export function evaluateBadLuck(dropChanceText: string, dryStreakText: string): 
 
   return { dropChance, dryStreak, badLuckChance: formatBadLuckChance(dropChance.value, dryStreak.value) }
 }
+
+// Returns null when the step isn't possible, so the caller can disable that button
+export function stepDryStreak(text: string, delta: 1 | -1): string | null {
+  const dryStreak = parseDryStreak(text)
+  if (dryStreak.status === 'invalid') return null
+  const next = (dryStreak.status === 'empty' ? 0 : dryStreak.value) + delta
+  if (next < 0 || !Number.isSafeInteger(next)) return null
+  return String(next)
+}
