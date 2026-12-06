@@ -6,7 +6,7 @@ Run every command in the compose service: `docker compose run --rm --no-deps -T 
 
 ### Issue tracker
 
-Issues are tracked in GitHub Issues on Otisz/undropeed, using the `gh` CLI. Read one with `gh issue view <n> --json number,title,body,labels,comments`. See `docs/agents/issue-tracker.md`.
+Issues are tracked in GitHub Issues on Otisz/undropped, using the `gh` CLI. Read one with `gh issue view <n> --json number,title,body,labels,comments`. See `docs/agents/issue-tracker.md`.
 
 After committing an issue's work to `main`, push and close the issue with a comment naming the commit.
 
