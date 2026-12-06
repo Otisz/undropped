@@ -70,9 +70,38 @@ input:focus {
   font-size: 0.8125rem;
 }
 
-.result {
+.result-row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
   margin-top: 2rem;
+}
+
+.result {
+  flex: 1;
+  margin: 0;
   font-size: 1.25rem;
+}
+
+.copy-link {
+  flex-shrink: 0;
+  padding: 0.5rem 0.875rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  color: var(--text-h);
+  background: var(--surface);
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.copy-link:hover {
+  border-color: var(--accent);
+}
+
+.copy-link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
 }
 
 .result strong {
